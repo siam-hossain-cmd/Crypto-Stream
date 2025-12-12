@@ -1,0 +1,29 @@
+{
+    "name": "crypto-streaming-backend",
+    "version": "1.0.0",
+    "description": "Real-time cryptocurrency streaming backend with Kafka",
+    "type": "module",
+    "scripts": {
+        "producer": "node src/producer.js",
+        "consumer": "node src/consumer.js",
+        "server": "node src/server.js",
+        "dev": "node --watch src/server.js",
+        "start": "npm run server"
+    },
+    "keywords": [
+        "kafka",
+        "cryptocurrency",
+        "streaming",
+        "real-time"
+    ],
+    "author": "Siam Hossain",
+    "license": "MIT",
+    "dependencies": {
+        "kafkajs": "^2.2.4",
+        "axios": "^1.6.2",
+        "express": "^4.18.2",
+        "cors": "^2.8.5",
+        "ws": "^8.14.2",
+        "dotenv": "^16.3.1"
+    }
+}
