@@ -34,6 +34,24 @@ const kafka = new Kafka(kafkaConfig);
 const consumer = kafka.consumer({ groupId: 'crypto-api-group' });
 
 // REST API Endpoints
+
+// Root route - API info
+app.get('/', (req, res) => {
+    res.json({
+        name: 'Crypto Stream API',
+        version: '1.0.0',
+        description: 'Real-Time Cryptocurrency Price Streaming API',
+        endpoints: {
+            health: '/api/health',
+            latest: '/api/latest',
+            history: '/api/history',
+            stats: '/api/stats',
+        },
+        frontend: 'https://crypto-stream-two.vercel.app',
+        github: 'https://github.com/siam-hossain-cmd/Crypto-Stream',
+    });
+});
+
 app.get('/api/health', (req, res) => {
     res.json({
         status: 'healthy',
