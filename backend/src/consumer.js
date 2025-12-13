@@ -1,15 +1,25 @@
 import { Kafka } from 'kafkajs';
 import config from './config.js';
 
-// Initialize Kafka client
-const kafka = new Kafka({
+// Initialize Kafka client with optional SSL/SASL for cloud deployment
+const kafkaConfig = {
     clientId: 'crypto-consumer',
     brokers: [config.kafka.broker],
     retry: {
         initialRetryTime: 100,
         retries: 8,
     },
-});
+};
+
+// Add SSL/SASL if configured (for Upstash/cloud Kafka)
+if (config.kafka.ssl) {
+    kafkaConfig.ssl = true;
+}
+if (config.kafka.sasl) {
+    kafkaConfig.sasl = config.kafka.sasl;
+}
+
+const kafka = new Kafka(kafkaConfig);
 
 const consumer = kafka.consumer({ groupId: 'crypto-processing-group' });
 const producer = kafka.producer();

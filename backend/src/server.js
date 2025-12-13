@@ -15,11 +15,21 @@ const latestData = new Map(); // coin -> latest processed message
 const messageHistory = []; // Keep last 100 messages
 const MAX_HISTORY = 100;
 
-// Initialize Kafka consumer for WebSocket broadcasting
-const kafka = new Kafka({
+// Initialize Kafka consumer with optional SSL/SASL for cloud deployment
+const kafkaConfig = {
     clientId: 'crypto-api-server',
     brokers: [config.kafka.broker],
-});
+};
+
+// Add SSL/SASL if configured (for Upstash/cloud Kafka)
+if (config.kafka.ssl) {
+    kafkaConfig.ssl = true;
+}
+if (config.kafka.sasl) {
+    kafkaConfig.sasl = config.kafka.sasl;
+}
+
+const kafka = new Kafka(kafkaConfig);
 
 const consumer = kafka.consumer({ groupId: 'crypto-api-group' });
 

@@ -1,0 +1,21 @@
+# Koyeb Deployment Configuration  
+# Koyeb offers free tier with no credit card
+
+name: crypto-stream
+type: web
+regions:
+  - sin  # Singapore
+ports:
+  - port: 10000
+    protocol: http
+routes:
+  - path: /
+    port: 10000
+env:
+  - key: NODE_ENV
+    value: production
+  - key: API_PORT
+    value: "10000"
+healthcheck:
+  path: /api/health
+  port: 10000

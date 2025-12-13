@@ -1,0 +1,47 @@
+# Render Blueprint for Crypto Stream Backend
+# Deploy with: Connect GitHub repo to Render Dashboard
+
+services:
+  # Backend Service using Docker
+  - type: web
+    name: crypto-stream-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Kafka Configuration (for cloud Kafka if using)
+      - key: KAFKA_BROKER
+        sync: false
+      - key: KAFKA_USERNAME
+        sync: false
+      - key: KAFKA_PASSWORD
+        sync: false
+      # Topic Configuration
+      - key: KAFKA_TOPIC_RAW
+        value: crypto_raw
+      - key: KAFKA_TOPIC_PROCESSED
+        value: crypto_processed
+      # Producer Configuration
+      - key: COINGECKO_API_URL
+        value: https://api.coingecko.com/api/v3
+      - key: FETCH_INTERVAL_MS
+        value: "30000"
+      - key: COINS
+        value: bitcoin,ethereum,cardano,solana,polkadot
+      # Consumer Configuration
+      - key: WINDOW_SIZE_MS
+        value: "60000"
+      - key: SPIKE_THRESHOLD_PERCENT
+        value: "1.0"
+      - key: DROP_THRESHOLD_PERCENT
+        value: "1.0"
+      # API Configuration
+      - key: API_PORT
+        value: "10000"
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: NODE_ENV
+        value: production
