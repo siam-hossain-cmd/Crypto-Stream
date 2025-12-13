@@ -13,7 +13,7 @@ const kafkaConfig = {
 
 // Add SSL/SASL if configured (for Upstash/cloud Kafka)
 if (config.kafka.ssl) {
-    kafkaConfig.ssl = true;
+    kafkaConfig.ssl = config.kafka.ssl;
 }
 if (config.kafka.sasl) {
     kafkaConfig.sasl = config.kafka.sasl;

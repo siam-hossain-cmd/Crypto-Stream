@@ -31,3 +31,10 @@ Thumbs.db
 # Kafka data (if running locally)
 kafka-data/
 zookeeper-data/
+
+# SSL Certificates (sensitive)
+backend/certs/
+certs/
+*.pem
+*.key
+*.cert
