@@ -32,7 +32,9 @@ function App() {
 
   const connectWebSocket = () => {
     try {
-      const ws = new WebSocket('ws://localhost:5001');
+      // Use environment variable or default to Railway production URL
+      const wsUrl = import.meta.env.VITE_WS_URL || 'wss://crypto-stream-api-production.up.railway.app';
+      const ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
         console.log('✅ WebSocket connected');
