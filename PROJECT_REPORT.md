@@ -852,4 +852,143 @@ CORS_ORIGIN=http://localhost:5173
 
 ---
 
+## Appendix C: Cloud Deployment with Aiven Kafka
+
+### C.1 Deployment Overview
+
+The system is deployed to the cloud for production accessibility:
+
+| Component | Platform | URL |
+|-----------|----------|-----|
+| **Kafka Cluster** | Aiven Cloud | `kafka-18cf42ae-siamhossain00300-238a.l.aivencloud.com:27511` |
+| **Backend API** | Railway | `https://crypto-stream-api-production.up.railway.app` |
+| **Frontend Dashboard** | Vercel | `https://crypto-stream-two.vercel.app` |
+
+### C.2 Aiven Kafka Setup Steps
+
+1. **Create Aiven Account**
+   - Sign up at [console.aiven.io](https://console.aiven.io)
+   - Create a new project
+
+2. **Create Kafka Service**
+   - Select "Apache Kafka" service
+   - Choose Free tier (Startup-2)
+   - Select region (Asia Pacific)
+   - Wait for service to become "Running"
+
+3. **Create Topics**
+   - Navigate to Topics in sidebar
+   - Create `crypto_raw` topic
+   - Create `crypto_processed` topic
+
+4. **Get Connection Credentials**
+   - Go to Overview → Connection Information
+   - Download certificates:
+     - **Access Key** (service.key)
+     - **Access Certificate** (service.cert)
+     - **CA Certificate** (ca.pem)
+
+### C.3 Aiven mTLS Authentication
+
+Aiven uses **mTLS (Mutual TLS)** with client certificates instead of username/password:
+
+```javascript
+// config.js - mTLS Configuration
+sslConfig = {
+    rejectUnauthorized: true,
+    ca: [readFileSync('certs/ca.pem', 'utf-8')],
+    key: readFileSync('certs/service.key', 'utf-8'),
+    cert: readFileSync('certs/service.cert', 'utf-8'),
+};
+```
+
+### C.4 Railway Backend Deployment
+
+1. **Create Railway Project**
+   - Connect GitHub repository
+   - Select backend as root directory
+
+2. **Add Environment Variables**
+   ```
+   KAFKA_BROKER=kafka-18cf42ae-xxx.aivencloud.com:27511
+   KAFKA_TOPIC_RAW=crypto_raw
+   KAFKA_TOPIC_PROCESSED=crypto_processed
+   KAFKA_SSL_CA=<certificate content>
+   KAFKA_SSL_CERT=<certificate content>
+   KAFKA_SSL_KEY=<private key content>
+   ```
+
+3. **Auto-deployment**
+   - Railway auto-deploys on GitHub push
+   - All 3 services run in single container (Producer, Consumer, API Server)
+
+### C.5 Vercel Frontend Deployment
+
+1. **Create Vercel Project**
+   - Import GitHub repository
+   - Set root directory to `frontend`
+
+2. **Configure Build**
+   ```json
+   // vercel.json
+   {
+     "buildCommand": "cd frontend && npm install && npm run build",
+     "outputDirectory": "frontend/dist",
+     "framework": "vite"
+   }
+   ```
+
+3. **WebSocket Configuration**
+   - Frontend auto-connects to Railway WebSocket URL
+   - Fallback to localhost for development
+
+### C.6 Cloud Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        CLOUD DEPLOYMENT ARCHITECTURE                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+     COINGECKO API                    AIVEN CLOUD                    USERS
+          │                               │                            │
+          │ HTTP                          │ Kafka                      │ HTTPS
+          ▼                               ▼                            ▼
+    ┌───────────────────────────────────────────────────────────────────────┐
+    │                         RAILWAY (Backend)                              │
+    │  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐               │
+    │  │  PRODUCER   │───►│  AIVEN      │───►│  CONSUMER   │               │
+    │  │             │    │  KAFKA      │    │             │               │
+    │  └─────────────┘    │ (mTLS Auth) │    └──────┬──────┘               │
+    │                     │  ┌────────┐ │           │                       │
+    │                     │  │crypto_ │ │           ▼                       │
+    │                     │  │ raw    │ │    ┌─────────────┐               │
+    │                     │  └────────┘ │    │API SERVER   │               │
+    │                     │  ┌────────┐ │    │(Express+WS) │               │
+    │                     │  │crypto_ │◄├────┤             │               │
+    │                     │  │processed│ │    └──────┬──────┘               │
+    │                     │  └────────┘ │           │                       │
+    │                     └─────────────┘           │ WebSocket             │
+    └───────────────────────────────────────────────┼───────────────────────┘
+                                                    │
+                                                    ▼
+                        ┌───────────────────────────────────────────────────┐
+                        │                 VERCEL (Frontend)                  │
+                        │          React Dashboard (crypto-stream)           │
+                        │       https://crypto-stream-two.vercel.app         │
+                        └───────────────────────────────────────────────────┘
+```
+
+### C.7 Deployment Benefits
+
+| Aspect | Local Docker | Cloud (Aiven + Railway + Vercel) |
+|--------|--------------|----------------------------------|
+| **Availability** | Only when running | 24/7 accessible |
+| **Scalability** | Single machine | Auto-scaling |
+| **Maintenance** | Manual | Managed services |
+| **Cost** | Free (local) | Free tiers available |
+| **Access** | localhost only | Public URLs |
+| **SSL/TLS** | Not configured | Automatic HTTPS |
+
+---
+
 **End of Report**
